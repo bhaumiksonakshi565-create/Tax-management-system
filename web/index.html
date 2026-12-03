@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property Tax Management System</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f2f4f7; margin: 0; color: #222; }
+  header { background: #1f4e79; color: white; padding: 14px 20px; }
+  header h1 { margin: 0; font-size: 22px; }
+  main { max-width: 950px; margin: auto; padding: 16px; }
+  nav button { margin: 0 4px 8px 0; background: #dbe5f0; color: #1f4e79; }
+  nav button.active { background: #1f4e79; color: white; }
+  .card { background: white; padding: 16px; margin-bottom: 14px; border-radius: 8px; border: 1px solid #d8dde3; }
+  h2 { font-size: 17px; margin-top: 0; }
+  input, select { padding: 7px; margin: 0 6px 8px 0; border: 1px solid #aab; border-radius: 4px; }
+  label { font-size: 13px; }
+  button { padding: 8px 14px; border: 0; border-radius: 4px; background: #1f4e79; color: white; cursor: pointer; }
+  #msg { white-space: pre-wrap; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 14px; }
+  .ok { background: #e3f4e3; } .bad { background: #fbe3e3; }
+  #table { overflow-x: auto; margin-bottom: 14px; }
+  #msg.ok, #msg.bad { margin-bottom: 14px; }
+  table { border-collapse: collapse; width: 100%; background: white; font-size: 13px; }
+  th, td { border: 1px solid #ccd; padding: 6px; text-align: left; }
+  th { background: #dbe5f0; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<header><h1>Property Tax Management System</h1><div id="who">Please log in</div></header>
+<main>
+
+<div id="msg"></div>
+<div id="table"></div>
+
+<!-- Login and registration -->
+<div id="auth">
+  <form class="card" data-action="login">
+    <h2>Login</h2>
+    <input name="userId" placeholder="User ID" required>
+    <input name="password" type="password" placeholder="Password" required>
+    <button>Login</button>
+  </form>
+  <form class="card" data-action="register">
+    <h2>New User Registration</h2>
+    <input name="name" placeholder="Full name" required>
+    <input name="userId" placeholder="User ID" required>
+    <input name="password" type="password" placeholder="Password (min 6)" required>
+    <input name="phone" placeholder="Phone (10 digits)" required>
+    <input name="email" type="email" placeholder="Email" required>
+    <select name="role"><option value="OWNER">Property Owner</option><option value="OFFICER">Tax Officer</option></select>
+    <input name="staffCode" placeholder="Staff code (officers only)">
+    <button>Register</button>
+  </form>
+</div>
+
+<!-- Main application -->
+<div id="app" class="hide">
+  <nav>
+    <button data-tab="property">Property</button>
+    <button data-tab="bill">Tax &amp; Bills</button>
+    <button data-tab="payment">Payment</button>
+    <button data-tab="search">Search</button>
+    <button data-tab="notify">Notifications</button>
+    <button data-tab="report" class="officer">Reports</button>
+    <button id="logout">Logout</button>
+  </nav>
+
+  <section id="property">
+    <form class="card" data-action="addProperty">
+      <h2>Register Property</h2>
+      <input name="ownerId" class="officer" placeholder="Owner's user ID">
+      <input name="address" placeholder="Property address" required size="35">
+      <select name="type"><option>Residential</option><option>Commercial</option><option>Industrial</option></select>
+      <select name="location"><option>Urban</option><option>Semi-Urban</option><option>Rural</option></select>
+      <input name="area" type="number" min="1" step="any" placeholder="Area (sq.ft)" required>
+      <button>Register</button>
+    </form>
+    <form class="card" data-action="viewProperty">
+      <h2>View Property</h2>
+      <input name="propertyId" placeholder="Property ID" required>
+      <button>View</button>
+    </form>
+    <form class="card" data-action="updateProperty">
+      <h2>Update Property</h2>
+      <input name="propertyId" placeholder="Property ID" required>
+      <input name="address" placeholder="New address" required size="35">
+      <select name="type"><option>Residential</option><option>Commercial</option><option>Industrial</option></select>
+      <select name="location"><option>Urban</option><option>Semi-Urban</option><option>Rural</option></select>
+      <input name="area" type="number" min="1" step="any" placeholder="Area (sq.ft)" required>
+      <button>Update</button>
+    </form>
+  </section>
+
+  <section id="bill">
+    <form class="card" data-action="calculateTax">
+      <h2>Calculate Tax</h2>
+      <p>Rate per sq.ft: Residential Rs.10, Commercial Rs.25, Industrial Rs.18.
+         Zone factor: Urban 1.2, Semi-Urban 1.0, Rural 0.8.</p>
+      <input name="propertyId" placeholder="Property ID" required>
+      <button>Calculate</button>
+    </form>
+    <form class="card officer" data-action="generateBill">
+      <h2>Generate Tax Bill</h2>
+      <input name="propertyId" placeholder="Property ID" required>
+      <input name="year" value="2026-27" required>
+      <label>Due date (blank = 30 days) <input name="dueDate" type="date"></label>
+      <button>Generate</button>
+    </form>
+    <div class="card">
+      <h2>Bills and Arrears</h2>
+      <form data-action="bills" style="display:inline"><button>Show bills</button></form>
+      <form data-action="arrears" style="display:inline"><button>Show arrears and penalty</button></form>
+    </div>
+  </section>
+
+  <section id="payment">
+    <form class="card owner" data-action="pay">
+      <h2>Pay Tax Online (simulated)</h2>
+      <input name="billId" placeholder="Bill ID" required>
+      <input name="amount" type="number" step="0.01" placeholder="Amount (To Pay)" required>
+      <select name="method"><option>UPI</option><option>Debit Card</option><option>Credit Card</option><option>Net Banking</option></select>
+      <label><input type="checkbox" name="fail" value="yes"> Simulate gateway failure</label>
+      <button>Pay</button>
+    </form>
+    <form class="card" data-action="verify">
+      <h2>Verify Payment and Get Receipt</h2>
+      <input name="transactionId" placeholder="Transaction ID" required>
+      <input name="amount" type="number" step="0.01" placeholder="Amount paid" required>
+      <button>Verify</button>
+    </form>
+  </section>
+
+  <section id="search">
+    <form class="card" data-action="search">
+      <h2>Search Property and Tax Records</h2>
+      <input name="query" placeholder="Property ID, owner name or address (blank = all)" size="45">
+      <button>Search</button>
+    </form>
+  </section>
+
+  <section id="notify">
+    <div class="card">
+      <h2>Notifications</h2>
+      <form data-action="notifications" style="display:inline"><button>Show my notifications</button></form>
+      <form data-action="reminders" class="officer" style="display:inline"><button>Send reminders to all unpaid</button></form>
+    </div>
+  </section>
+
+  <section id="report">
+    <form class="card" data-action="report">
+      <h2>Generate Report</h2>
+      <select name="type">
+        <option value="properties">Property registration</option>
+        <option value="collection">Tax collection</option>
+        <option value="payments">Payments</option>
+        <option value="arrears">Arrears (by due date)</option>
+      </select>
+      <label>From <input name="from" type="date" required></label>
+      <label>To <input name="to" type="date" required></label>
+      <button>Generate</button>
+    </form>
+  </section>
+</div>
+
+</main>
+
+<script>
+let token = "";
+let role = "";
+const $ = id => document.getElementById(id);
+
+// Send data to the Java backend
+async function callApi(action, data) {
+  const response = await fetch("/api/" + action, {
+    method: "POST",
+    headers: { "X-Token": token },
+    body: new URLSearchParams(data)
+  });
+  return response.json();
+}
+
+// Every form on the page is handled by this one function
+document.querySelectorAll("form").forEach(form => {
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    clearOutput();
+    const action = form.dataset.action;
+    try {
+      const reply = await callApi(action, new FormData(form));
+      if (!reply.ok) {
+        if (reply.result === "Please log in first") showLogin();
+        return showMessage(reply.result, false);
+      }
+      if (action === "login") {
+        token = reply.result.token;
+        role = reply.result.role;
+        showApp(reply.result.name);
+        form.reset();
+      } else if (typeof reply.result === "string") {
+        showMessage(reply.result, true);
+      } else {
+        showTable([].concat(reply.result));
+      }
+    } catch (e) {
+      showMessage("Cannot reach the server. Is it running?", false);
+    }
+  });
+});
+
+function showMessage(text, ok) {
+  window.scrollTo(0, 0);
+  $("msg").textContent = text;
+  $("msg").className = ok ? "ok" : "bad";
+}
+
+function clearOutput() {
+  $("msg").textContent = "";
+  $("msg").className = "";
+  $("table").innerHTML = "";
+}
+
+function showTable(rows) {
+  window.scrollTo(0, 0);
+  const table = document.createElement("table");
+  const head = table.insertRow();
+  Object.keys(rows[0]).forEach(key => {
+    const th = document.createElement("th");
+    th.textContent = key;
+    head.appendChild(th);
+  });
+  rows.forEach(row => {
+    const tr = table.insertRow();
+    Object.values(row).forEach(value => tr.insertCell().textContent = value);
+  });
+  $("table").appendChild(table);
+}
+
+function showApp(name) {
+  $("who").textContent = "Logged in: " + name + " (" + role + ")";
+  $("auth").classList.add("hide");
+  $("app").classList.remove("hide");
+  // Show only what this role is allowed to use
+  document.querySelectorAll(".officer").forEach(e => e.classList.toggle("hide", role !== "OFFICER"));
+  document.querySelectorAll(".owner").forEach(e => e.classList.toggle("hide", role !== "OWNER"));
+  openTab("property");
+}
+
+function showLogin() {
+  token = "";
+  $("who").textContent = "Please log in";
+  $("auth").classList.remove("hide");
+  $("app").classList.add("hide");
+}
+
+function openTab(name) {
+  clearOutput();
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("hide", s.id !== name));
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+}
+
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => openTab(b.dataset.tab));
+
+$("logout").onclick = async () => {
+  await callApi("logout", {});
+  document.querySelectorAll("form").forEach(f => f.reset());
+  clearOutput();
+  showLogin();
+};
+</script>
+</body>
+</html>
